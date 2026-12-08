@@ -1,0 +1,220 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'name', 'phone', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'name',
+          'phone',
+          'defaultAreaIndex',
+          'defaultStreet',
+          'defaultNeighborhood',
+          'defaultLandmark',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.phone is string
+        && data.phone.size() <= 20
+        && (data.phone == '' || data.phone.matches('^\\+967(70|71|73|77|78)[0-9]{7}$'))
+        && (!('defaultAreaIndex' in data) || (data.defaultAreaIndex is int && data.defaultAreaIndex >= 0 && data.defaultAreaIndex <= 46))
+        && (!('defaultStreet' in data) || (data.defaultStreet is string && data.defaultStreet.size() <= 120))
+        && (!('defaultNeighborhood' in data) || (data.defaultNeighborhood is string && data.defaultNeighborhood.size() <= 120))
+        && (!('defaultLandmark' in data) || (data.defaultLandmark is string && data.defaultLandmark.size() <= 250))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['name', 'price', 'qty'])
+        && item.keys().hasOnly(['name', 'price', 'qty', 'note'])
+        && item.name is string
+        && item.name.size() >= 1
+        && item.name.size() <= 120
+        && item.price is number
+        && item.price >= 0
+        && item.price <= 500000
+        && item.qty is int
+        && item.qty >= 1
+        && item.qty <= 99
+        && (!('note' in item) || (item.note is string && item.note.size() <= 200));
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber',
+          'userId',
+          'customerName',
+          'customerPhone',
+          'areaName',
+          'areaIndex',
+          'street',
+          'neighborhood',
+          'landmark',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'total',
+          'paymentMethod',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber',
+          'userId',
+          'customerName',
+          'customerPhone',
+          'areaName',
+          'areaIndex',
+          'street',
+          'neighborhood',
+          'landmark',
+          'locationLat',
+          'locationLng',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'total',
+          'paymentMethod',
+          'bankAccountName',
+          'transferRef',
+          'orderNote',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.orderNumber is string
+        && data.orderNumber.size() >= 7
+        && data.orderNumber.size() <= 20
+        && data.orderNumber.matches('^JC-[0-9]{5,10}$')
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.customerName is string
+        && data.customerName.size() >= 2
+        && data.customerName.size() <= 80
+        && data.customerPhone is string
+        && data.customerPhone.size() <= 20
+        && data.customerPhone.matches('^\\+967(70|71|73|77|78)[0-9]{7}$')
+        && data.areaName is string
+        && data.areaName.size() >= 2
+        && data.areaName.size() <= 80
+        && data.areaIndex is int
+        && data.areaIndex >= 0
+        && data.areaIndex <= 46
+        && data.street is string
+        && data.street.size() >= 1
+        && data.street.size() <= 120
+        && data.neighborhood is string
+        && data.neighborhood.size() >= 1
+        && data.neighborhood.size() <= 120
+        && data.landmark is string
+        && data.landmark.size() >= 1
+        && data.landmark.size() <= 300
+        && (!('locationLat' in data) || (data.locationLat is number && data.locationLat >= -90 && data.locationLat <= 90))
+        && (!('locationLng' in data) || (data.locationLng is number && data.locationLng >= -180 && data.locationLng <= 180))
+        && data.items is list
+        && data.items.size() >= 1
+        && data.items.size() <= 60
+        && isValidOrderItem(data.items[0])
+        && data.subtotal is number
+        && data.subtotal >= 100
+        && data.subtotal <= 5000000
+        && data.deliveryFee is number
+        && data.deliveryFee >= 0
+        && data.deliveryFee <= 50000
+        && data.total is number
+        && data.total >= 100
+        && data.total == data.subtotal + data.deliveryFee
+        && data.paymentMethod in ['cash', 'transfer']
+        && (!('bankAccountName' in data) || (data.bankAccountName is string && data.bankAccountName.size() <= 80))
+        && (!('transferRef' in data) || (data.transferRef is string && data.transferRef.size() <= 100))
+        && (!('orderNote' in data) || (data.orderNote is string && data.orderNote.size() <= 400))
+        && data.status in ['sent_to_whatsapp', 'confirmed', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'phone',
+          'defaultAreaIndex',
+          'defaultStreet',
+          'defaultNeighborhood',
+          'defaultLandmark',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(orderId)
+        && isSignedIn()
+        && isValidOrder(incoming())
+        && incoming().status == 'sent_to_whatsapp'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId)
+        && isSignedIn()
+        && existing().userId == request.auth.uid
+        && existing().status == 'sent_to_whatsapp'
+        && isValidOrder(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status == 'cancelled'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

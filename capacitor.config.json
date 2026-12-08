@@ -1,0 +1,11 @@
+{
+  "appId": "com.jokercapital.delivery",
+  "appName": "جوكر العاصمة",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

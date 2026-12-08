@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono-num {
+    font-family: 'IBM Plex Mono', 'Cairo', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom thin scrollbar for category rail */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes itemHighlight {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(227, 30, 36, 0);
+  }
+  20%, 60% {
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.85);
+  }
+}
+
+.animate-item-highlight {
+  animation: itemHighlight 2.2s ease-in-out;
+}

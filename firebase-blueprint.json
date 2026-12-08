@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer account profile and saved default delivery address in Aden.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\+967(70|71|73|77|78)[0-9]{7}|)$"
+        },
+        "defaultAreaIndex": {
+          "type": "integer"
+        },
+        "defaultStreet": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "defaultNeighborhood": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "defaultLandmark": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "phone", "createdAt", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Customer restaurant delivery order for Joker Capital.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^JC-[0-9]{5,10}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^\\+967(70|71|73|77|78)[0-9]{7}$"
+        },
+        "areaName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "areaIndex": {
+          "type": "integer"
+        },
+        "street": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "neighborhood": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "landmark": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "locationLat": {
+          "type": "number"
+        },
+        "locationLng": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cash", "transfer"]
+        },
+        "bankAccountName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "transferRef": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "orderNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent_to_whatsapp", "confirmed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "areaName",
+        "areaIndex",
+        "street",
+        "neighborhood",
+        "landmark",
+        "items",
+        "subtotal",
+        "deliveryFee",
+        "total",
+        "paymentMethod",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile and default Aden delivery address."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Customer delivery orders owned by the authenticated user."
+    }
+  }
+}
