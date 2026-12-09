@@ -1,28 +1,20 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "experimentalDecorators": true,
-    "useDefineForClassFields": false,
-    "module": "ESNext",
-    "types": ["vite/client", "vite-plugin-pwa/client"],
+    "declaration": true,
+    "esModuleInterop": true,
+    "importHelpers": true,
     "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
+      "ES2021",
+      "ES2022.Error"
     ],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noEmitHelpers": true,
+    "outDir": "dist",
+    "pretty": true,
     "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "isolatedModules": true,
-    "moduleDetection": "force",
-    "allowJs": true,
-    "jsx": "react-jsx",
-    "paths": {
-      "@/*": [
-        "./*"
-      ]
-    },
-    "allowImportingTsExtensions": true,
-    "noEmit": true
+    "strict": true,
+    "target": "es2019"
   },
-  "exclude": ["dist"]
+  "files": ["src/index.ts"]
 }
